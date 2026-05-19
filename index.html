@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yippee Pie!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: transparent;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 420px;
+    margin: 0 auto;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 16px 8px;
+  }
+  .title { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+  .title span:nth-child(1) { color: #ec4899; }
+  .title span:nth-child(2) { color: #f97316; }
+  .title span:nth-child(3) { color: #eab308; }
+  .title span:nth-child(4) { color: #22c55e; }
+  .title span:nth-child(5) { color: #3b82f6; }
+  .title span:nth-child(6) { color: #a855f7; }
+  .title span:nth-child(7) { color: #ef4444; }
+  .level { font-size: 0.75rem; color: #7c3aed; font-weight: 700; margin-top: 2px; }
+  .coins-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px; padding: 6px 14px;
+    font-weight: 900; color: #b45309; font-size: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  /* XP BAR */
+  .xp-wrap { width: 100%; padding: 0 16px 4px; }
+  .xp-track {
+    height: 8px; background: rgba(255,255,255,0.5);
+    border-radius: 999px; overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a855f7, #ec4899);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+  .xp-label { font-size: 0.65rem; color: #a78bfa; text-align: right; margin-top: 2px; font-weight: 700; }
+
+  /* CHARACTER AREA */
+  .scene {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .ground {
+    position: absolute;
+    bottom: 30px;
+    width: 180px; height: 60px;
+    background: linear-gradient(to top, rgba(134,239,172,0.5), transparent);
+    border-radius: 50%;
+  }
+  #yippee-svg {
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 8px 16px rgba(168,85,247,0.25));
+    transition: transform 0.1s;
+    animation: float 3s ease-in-out infinite;
+  }
+  #yippee-svg:active { transform: scale(0.92); }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+  .wiggle { animation: wiggle 0.5s ease-in-out, float 3s ease-in-out infinite !important; }
+
+  /* MOOD LABEL */
+  .mood-label {
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #7e22ce;
+    margin-top: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* STAT BARS */
+  .stats { width: 100%; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .stat-row { display: flex; align-items: center; gap: 8px; }
+  .stat-emoji { font-size: 1.1rem; width: 26px; text-align: center; }
+  .stat-info { flex: 1; }
+  .stat-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #6b7280; margin-bottom: 2px; }
+  .stat-track { height: 14px; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.6); }
+  .stat-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease, background-color 0.3s; }
+  .track-hunger { background: #ffedd5; }
+  .track-happiness { background: #fef9c3; }
+  .track-energy { background: #dbeafe; }
+  .track-cleanliness { background: #dcfce7; }
+
+  /* ACTIONS */
+  .actions-panel {
+    width: calc(100% - 32px);
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+    border-radius: 24px;
+    padding: 16px;
+    margin: 0 16px 32px;
+    border: 1.5px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 24px rgba(168,85,247,0.1);
+  }
+  .actions-title { text-align: center; font-size: 0.75rem; font-weight: 700; color: #a78bfa; margin-bottom: 12px; }
+  .actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .action-btn {
+    border: none; border-radius: 16px; padding: 10px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 0.7rem; color: #374151;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    border: 2px solid rgba(255,255,255,0.7);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .action-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 6px 14px rgba(0,0,0,0.13); }
+  .action-btn:active { transform: scale(0.88); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .action-btn .btn-emoji { font-size: 1.5rem; }
+  .btn-eat { background: #fff7ed; }
+  .btn-play { background: #fdf2f8; }
+  .btn-sleep { background: #eff6ff; }
+  .btn-bath { background: #ecfeff; }
+  .pet-hint { text-align: center; font-size: 0.7rem; color: #a78bfa; font-weight: 700; margin-top: 10px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(30px);
+    background: white; border-radius: 999px; padding: 8px 20px;
+    font-weight: 700; color: #7e22ce; font-size: 0.85rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    opacity: 0; transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none; white-space: nowrap; z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* FLOATING HEARTS */
+  .heart {
+    position: fixed; font-size: 1.6rem; pointer-events: none; z-index: 200;
+    animation: heartFly 1.2s ease-out forwards;
+  }
+  @keyframes heartFly {
+    0% { opacity: 1; transform: translateY(0) scale(0.5); }
+    100% { opacity: 0; transform: translateY(-90px) scale(1.3); }
+  }
+
+  /* FLOATING PARTICLE */
+  .particle {
+    position: fixed; font-size: 2rem; pointer-events: none; z-index: 200;
+    animation: particleFly 1.2s ease-out forwards;
+  }
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+  }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 300; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    background: white; border-radius: 28px 28px 0 0;
+    width: 100%; max-width: 420px;
+    padding: 20px 20px 36px;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 -4px 40px rgba(0,0,0,0.15);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle { width: 40px; height: 4px; background: #e5e7eb; border-radius: 999px; margin: 0 auto 16px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-size: 1.1rem; font-weight: 900; color: #7e22ce; }
+  .modal-close {
+    background: none; border: none; font-size: 1.3rem; cursor: pointer;
+    color: #9ca3af; font-weight: 700;
+  }
+  .modal-coins {
+    display: flex; align-items: center; gap: 4px;
+    background: #fefce8; border: 1px solid #fef08a;
+    border-radius: 999px; padding: 4px 12px;
+    font-weight: 900; color: #a16207; font-size: 0.85rem;
+  }
+
+  /* FOOD GRID */
+  .food-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .food-item {
+    border: 2px solid #e9d5ff; background: #faf5ff;
+    border-radius: 16px; padding: 10px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; transition: transform 0.1s, border-color 0.1s;
+  }
+  .food-item:hover { transform: scale(1.06); border-color: #a855f7; }
+  .food-item:active { transform: scale(0.9); }
+  .food-item.cant-afford { opacity: 0.4; cursor: not-allowed; }
+  .food-item .f-emoji { font-size: 1.8rem; }
+  .food-item .f-name { font-size: 0.6rem; font-weight: 700; color: #4b5563; text-align: center; }
+  .food-item .f-cost { display: flex; align-items: center; gap: 2px; font-size: 0.65rem; font-weight: 900; color: #b45309; }
+  .food-close-btn {
+    margin-top: 14px; width: 100%; padding: 10px;
+    background: #f3f4f6; border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    color: #6b7280; cursor: pointer; font-size: 0.9rem;
+  }
+
+  /* BATH MODAL */
+  .bath-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .bath-modal-overlay.open { opacity: 1; pointer-events: all; }
+  .bath-modal {
+    background: white; border-radius: 28px;
+    width: calc(100% - 32px); max-width: 380px;
+    overflow: hidden;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.2);
+    transform: scale(0.85) translateY(40px);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .bath-modal-overlay.open .bath-modal { transform: scale(1) translateY(0); }
+  .bath-header {
+    background: linear-gradient(90deg, #22d3ee, #3b82f6);
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .bath-header h2 { color: white; font-weight: 900; font-size: 1.05rem; }
+  .bath-close { background: none; border: none; color: rgba(255,255,255,0.8); font-size: 1.2rem; cursor: pointer; font-weight: 700; }
+  .bath-scene {
+    position: relative; height: 220px;
+    background: linear-gradient(180deg, #f0f9ff 0%, #cffafe 100%);
+    cursor: pointer; user-select: none; overflow: hidden;
+  }
+  .bath-water {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(147,197,253,0.6), rgba(103,232,249,0.2));
+    border-radius: 50% 50% 0 0;
+    height: 35%; transition: height 0.5s ease;
+  }
+  .bath-character { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .bath-tap-hint {
+    position: absolute; bottom: 10px; width: 100%; text-align: center;
+    font-size: 0.72rem; font-weight: 700; color: #0ea5e9;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .bath-done-msg {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .bath-done-msg.show { display: flex; }
+  .bath-done-inner { background: rgba(255,255,255,0.92); border-radius: 999px; padding: 12px 24px; text-align: center; }
+  .bath-footer { padding: 14px 20px; }
+  .bath-progress-label { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: #9ca3af; margin-bottom: 4px; }
+  .bath-track { height: 12px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+  .bath-fill { height: 100%; background: linear-gradient(90deg, #22d3ee, #3b82f6); border-radius: 999px; transition: width 0.3s ease; width: 0%; }
+  .bath-sub { text-align: center; font-size: 0.72rem; color: #9ca3af; margin-top: 6px; }
+  .bubble {
+    position: absolute; border-radius: 50%;
+    border: 2px solid rgba(147,197,253,0.6);
+    background: rgba(255,255,255,0.4);
+    animation: bubbleRise linear infinite;
+    pointer-events: none;
+  }
+  @keyframes bubbleRise {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-120px); }
+  }
+
+  /* MINI GAME */
+  .game-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .game-overlay.open { opacity: 1; pointer-events: all; }
+  .game-box {
+    background: white; border-radius: 28px; padding: 24px;
+    width: calc(100% - 32px); max-width: 360px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.2);
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .game-overlay.open .game-box { transform: scale(1); }
+  .game-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .game-title { font-size: 1.1rem; font-weight: 900; color: #7e22ce; }
+  .game-score { font-size: 0.85rem; font-weight: 700; color: #ca8a04; }
+  .game-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af; font-weight: 700; }
+  .game-msg { text-align: center; font-size: 0.82rem; font-weight: 700; color: #6b7280; margin-bottom: 6px; }
+  .game-round { text-align: center; font-size: 0.72rem; color: #9ca3af; margin-bottom: 14px; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .emoji-btn {
+    font-size: 1.8rem; padding: 14px;
+    border: 2px solid #e9d5ff; background: #faf5ff;
+    border-radius: 16px; cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .emoji-btn:hover { background: #f3e8ff; }
+  .emoji-btn.active { background: #d8b4fe; border-color: #a855f7; transform: scale(1.25); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="title">
+      <span>Y</span><span>i</span><span>p</span><span>p</span><span>e</span><span>e</span><span>P</span><span>i</span><span>e</span><span>!</span>
+    </div>
+    <div class="level" id="level-label">Nivel 1</div>
+  </div>
+  <div class="coins-badge">
+    <img id="icono-moneda-header" src="" alt="moneda" class="coin-img" style="width:22px;height:22px;object-fit:contain;">
+    <span id="coins-display">50</span>
+  </div>
+</div>
+
+<!-- XP BAR -->
+<div class="xp-wrap">
+  <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+  <div class="xp-label" id="xp-label">0/100 XP</div>
+</div>
+
+<!-- CHARACTER SCENE -->
+<div class="scene">
+  <div class="ground"></div>
+  <!-- PERSONAJE PRINCIPAL: cambia la ruta de la imagen aquí -->
+  <!-- Puedes tener diferentes imágenes por estado de ánimo si quieres -->
+  <img
+    id="yippee-svg"
+    src="Feliz.png"
+    alt="personaje"
+    width="200"
+    height="220"
+    onclick="petCharacter()"
+    style="object-fit:contain; cursor:pointer; user-select:none;
+           filter:drop-shadow(0 8px 16px rgba(168,85,247,0.25));
+           transition:transform 0.1s;
+           animation:float 3s ease-in-out infinite;"
+  >
+  <!-- Elementos ocultos necesarios para la lógica del juego (no se ven) -->
+  <span id="mouth"    style="display:none"></span>
+  <span id="pupil-l"  style="display:none"></span>
+  <span id="pupil-r"  style="display:none"></span>
+  <span id="shine-l"  style="display:none"></span>
+  <span id="shine-r"  style="display:none"></span>
+  <span id="dirty-marks" style="display:none"></span>
+  <span id="sad-tears"   style="display:none"></span>
+  <span id="sleepy-z"    style="display:none"></span>
+  <div class="mood-label" id="mood-label">Feliz</div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-row">
+    <img id="icono-hambre" src="" alt="hambre" class="stat-emoji" style="width:26px;height:26px;object-fit:contain;">
+    <div class="stat-info">
+      <div class="stat-header"><span>Hambre</span><span id="val-hunger">80</span></div>
+      <div class="stat-track track-hunger"><div class="stat-fill" id="bar-hunger" style="width:80%;background:#fb923c"></div></div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <img id="icono-felicidad" src="" alt="felicidad" class="stat-emoji" style="width:26px;height:26px;object-fit:contain;">
+    <div class="stat-info">
+      <div class="stat-header"><span>Felicidad</span><span id="val-happiness">80</span></div>
+      <div class="stat-track track-happiness"><div class="stat-fill" id="bar-happiness" style="width:80%;background:#facc15"></div></div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <img id="icono-energia" src="" alt="energía" class="stat-emoji" style="width:26px;height:26px;object-fit:contain;">
+    <div class="stat-info">
+      <div class="stat-header"><span>Energía</span><span id="val-energy">80</span></div>
+      <div class="stat-track track-energy"><div class="stat-fill" id="bar-energy" style="width:80%;background:#60a5fa"></div></div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <img id="icono-limpieza" src="" alt="limpieza" class="stat-emoji" style="width:26px;height:26px;object-fit:contain;">
+    <div class="stat-info">
+      <div class="stat-header"><span>Limpieza</span><span id="val-cleanliness">80</span></div>
+      <div class="stat-track track-cleanliness"><div class="stat-fill" id="bar-cleanliness" style="width:80%;background:#4ade80"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="actions-panel">
+  <div class="actions-title">¿Qué hacemos?</div>
+  <div class="actions-grid">
+    <button class="action-btn btn-eat" id="btn-eat" onclick="openFood()">
+      <img id="icono-comer" src="" alt="comer" class="btn-emoji" style="width:36px;height:36px;object-fit:contain;">
+      <span>Comer</span>
+    </button>
+    <button class="action-btn btn-play" id="btn-play" onclick="startGame()">
+      <img id="icono-jugar" src="" alt="jugar" class="btn-emoji" style="width:36px;height:36px;object-fit:contain;">
+      <span>Jugar</span>
+    </button>
+    <button class="action-btn btn-sleep" id="btn-sleep" onclick="doSleep()">
+      <img id="icono-dormir" src="" alt="dormir" class="btn-emoji" style="width:36px;height:36px;object-fit:contain;">
+      <span>Dormir</span>
+    </button>
+    <button class="action-btn btn-bath" id="btn-bath" onclick="openBath()">
+      <img id="icono-bañar" src="" alt="bañar" class="btn-emoji" style="width:36px;height:36px;object-fit:contain;">
+      <span>Bañar</span>
+    </button>
+  </div>
+  <div class="pet-hint">Toca a Yippee para acariciarlo</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FOOD MODAL -->
+<div class="modal-overlay" id="food-modal" onclick="closeFood(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">¿Qué quieres comer?</div>
+      <div class="modal-coins">
+        <img id="icono-moneda-tienda" src="" alt="moneda" style="width:18px;height:18px;object-fit:contain;">
+        <span id="shop-coins">50</span>
+      </div>
+    </div>
+    <div class="food-grid" id="food-grid"></div>
+    <button class="food-close-btn" onclick="closeFood()">Cerrar</button>
+  </div>
+</div>
+
+<!-- BATH MODAL -->
+<div class="bath-modal-overlay" id="bath-modal">
+  <div class="bath-modal">
+    <div class="bath-header">
+      <h2>¡Hora del baño!</h2>
+      <button class="bath-close" onclick="closeBath()">X</button>
+    </div>
+    <div class="bath-scene" id="bath-scene" onclick="scrub()">
+      <div class="bath-water" id="bath-water"></div>
+      <div id="bath-bubbles"></div>
+      <div class="bath-character">
+        <img
+          id="personaje-baño"
+          src=""
+          alt="personaje bañándose"
+          style="width:110px;height:110px;object-fit:contain;position:relative;z-index:2;"
+        >
+        <!-- Elementos ocultos para lógica del baño -->
+        <span id="bath-eye-l" style="display:none"></span>
+        <span id="bath-eye-r" style="display:none"></span>
+        <span id="bath-mouth" style="display:none"></span>
+        <span id="bath-soap"  style="display:none"></span>
+      </div>
+      <div class="bath-tap-hint" id="bath-hint">¡Toca para fregar!</div>
+      <div class="bath-done-msg" id="bath-done-msg">
+        <div class="bath-done-inner"><div style="font-weight:900;color:#0891b2;font-size:0.85rem">¡Yippee está limpio!</div></div>
+      </div>
+    </div>
+    <div class="bath-footer">
+      <div class="bath-progress-label"><span>Limpieza</span><span id="bath-pct">0%</span></div>
+      <div class="bath-track"><div class="bath-fill" id="bath-fill"></div></div>
+      <div class="bath-sub" id="bath-sub">Frota 8 veces más</div>
+    </div>
+  </div>
+</div>
+
+<!-- MINI GAME -->
+<div class="game-overlay" id="game-overlay">
+  <div class="game-box">
+    <div class="game-head">
+      <div class="game-title">Simon Says</div>
+      <div class="game-score"><span id="game-score">0</span></div>
+      <button class="game-close" onclick="closeGame()">X</button>
+    </div>
+    <div class="game-msg" id="game-msg">¡Observa la secuencia!</div>
+    <div class="game-round" id="game-round">Ronda 1/5</div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// FONDO DEL JUEGO
+// Cambia el valor segun lo que quieras:
+//   Imagen    →  "url('Fondo.jpeg')"
+//   Color     →  "#a855f7"
+//   Gradiente →  "linear-gradient(180deg, #ddd6fe, #fce7f3)"
+// =====================================================
+const FONDO = "url('Fondo.jpeg')";   // <-- CAMBIA AQUI
+
+// =====================================================
+// MONEDA (header, tienda de comida y cada item)
+// =====================================================
+const IMG_MONEDA = 'Moneda.png';
+
+// =====================================================
+// ICONOS DE LAS BARRAS DE ESTADO
+// =====================================================
+const IMG_BARRA_HAMBRE    = 'BarraHambre.png';
+const IMG_BARRA_FELICIDAD = 'BarraFelicidad.png';
+const IMG_BARRA_ENERGIA   = 'BarraEnergia.png';
+const IMG_BARRA_LIMPIEZA  = 'BarraLimpieza.png';
+
+// =====================================================
+// BOTONES DEL MENU PRINCIPAL (Comer, Jugar, Dormir, Bañar)
+// =====================================================
+const IMG_BTN_COMER  = 'BtnComer.png';
+const IMG_BTN_JUGAR  = 'BtnJugar.png';
+const IMG_BTN_DORMIR = 'BtnDormir.png';
+const IMG_BTN_BAÑAR  = 'BtnBañar.png';
+
+// =====================================================
+// PERSONAJE EN LA PANTALLA DEL BAÑO
+// =====================================================
+const IMG_PERSONAJE_BAÑO = 'PersonajeBaño.png';
+
+// ===== CONFIGURACIÓN DE COMIDAS =====
+// Cambia "img" por la ruta de tu imagen para cada comida
+const FOODS = [
+  { id:"apple",    img:"Manzana.png",    name:"Apple",    cost:3,  hunger:15, happiness:5,  energy:3 },
+  { id:"burger",   img:"Hamburguesa.png", name:"Hamburgesa", cost:8,  hunger:35, happiness:10, energy:8 },
+  { id:"pizza",    img:"Pizza.png",       name:"Pizza",      cost:10, hunger:40, happiness:15, energy:10 },
+  { id:"cake",     img:"Pastel.png",      name:"Pastel",     cost:15, hunger:20, happiness:30, energy:5 },
+  { id:"candy",    img:"Caramelo.png",    name:"Caramelo",   cost:2,  hunger:5,  happiness:20, energy:15 },
+  { id:"sushi",    img:"Sushi.png",       name:"Sushi",      cost:12, hunger:30, happiness:20, energy:12 },
+  { id:"icecream", img:"Helado.png",      name:"Helado",     cost:6,  hunger:10, happiness:25, energy:5 },
+  { id:"hotdog",   img:"Hotdog.png",      name:"Hot dog",    cost:5,  hunger:25, happiness:8,  energy:6 },
+];
+// ===== CONFIGURACIÓN SIMON SAYS =====
+// Cambia cada ruta por la imagen que quieras mostrar en el juego
+const GAME_IMAGES = [
+  "Manzana.png",
+  "Pizza.png",
+  "Helado.png",
+  "Globo.png",
+  "estrella.png",
+  "Arcoiris.png",
+];
+const XP_PER_LEVEL = 100;
+const DECAY_INTERVAL = 30000;
+
+let pet = loadPet();
+let sleeping = false;
+let pettingCooldown = false;
+
+function defaultPet() {
+  return { name:"Yippee", hunger:80, happiness:80, energy:80, cleanliness:80, coins:50, level:1, xp:0, lastUpdated: Date.now() };
+}
+function loadPet() {
+  try {
+    const saved = localStorage.getItem('yippee_pet');
+    if (!saved) return defaultPet();
+    const p = JSON.parse(saved);
+    // Apply time decay
+    const elapsed = Math.floor((Date.now() - (p.lastUpdated || Date.now())) / DECAY_INTERVAL);
+    if (elapsed > 0) {
+      const decay = Math.min(elapsed * 3, 30);
+      p.hunger = Math.max(0, p.hunger - decay);
+      p.happiness = Math.max(0, p.happiness - decay);
+      p.energy = Math.max(0, p.energy - decay);
+      p.cleanliness = Math.max(0, p.cleanliness - decay);
+      p.lastUpdated = Date.now();
+    }
+    return p;
+  } catch(e) { return defaultPet(); }
+}
+function savePet() {
+  pet.lastUpdated = Date.now();
+  localStorage.setItem('yippee_pet', JSON.stringify(pet));
+}
+
+// ===== AUTO DECAY =====
+setInterval(() => {
+  if (sleeping) return;
+  pet.hunger = Math.max(0, pet.hunger - 2);
+  pet.happiness = Math.max(0, pet.happiness - 1);
+  pet.energy = Math.max(0, pet.energy - 2);
+  pet.cleanliness = Math.max(0, pet.cleanliness - 1);
+  savePet();
+  updateUI();
+}, DECAY_INTERVAL);
+
+// ===== MOOD =====
+function getMood() {
+  if (pet.energy < 25) return "sleepy";
+  if (pet.hunger < 25) return "hungry";
+  if (pet.cleanliness < 25) return "dirty";
+  if (pet.happiness < 25) return "sad";
+  if (pet.happiness > 80 && pet.hunger > 60) return "excited";
+  return "happy";
+}
+
+const MOUTHS = {
+  happy:   "M 38 68 Q 50 76 62 68",
+  sad:     "M 38 72 Q 50 64 62 72",
+  hungry:  "M 40 70 Q 50 70 60 70",
+  sleepy:  "M 40 69 Q 50 72 60 69",
+  excited: "M 36 66 Q 50 78 64 66",
+  dirty:   "M 40 70 Q 50 68 60 70",
+};
+const MOOD_LABELS = {
+  happy:"Feliz", excited:"¡Emocionado!", sad:"Triste",
+  hungry:"¡Tengo hambre!", sleepy:"Con sueño", dirty:"¡Quiero ducha!"
+};
+const EYE_RY = { happy:7, sad:7, hungry:7, sleepy:1.5, excited:8, dirty:6 };
+
+// =====================================================
+// IMAGENES DEL PERSONAJE POR ESTADO DE ANIMO
+// Cambia cada ruta por tu imagen correspondiente.
+// Los 6 estados posibles son:
+//   happy   = cuando esta bien (hambre > 60 y felicidad > 80)
+//   excited = cuando esta muy feliz
+//   sad     = cuando la felicidad baja de 25
+//   hungry  = cuando el hambre baja de 25
+//   sleepy  = cuando la energia baja de 25
+//   dirty   = cuando la limpieza baja de 25
+// =====================================================
+const MOOD_IMAGES = {
+  happy:   'Feliz.png',
+  excited: 'Emocionado.png',
+  sad:     'Triste.png',
+  hungry:  'Hambre.png',
+  sleepy:  'Sueño.png',
+  dirty:   'MuyTriste.png',
+};
+
+// ===== UPDATE UI =====
+function updateUI() {
+  const mood = getMood();
+  // Stats
+  ['hunger','happiness','energy','cleanliness'].forEach(s => {
+    const v = Math.round(pet[s]);
+    document.getElementById('val-'+s).textContent = v;
+    const bar = document.getElementById('bar-'+s);
+    bar.style.width = v + '%';
+    bar.style.background = v > 60 ? getStatColor(s) : v > 30 ? '#eab308' : '#ef4444';
+  });
+  // Coins/level/xp
+  document.getElementById('coins-display').textContent = pet.coins;
+  document.getElementById('level-label').textContent = 'Nivel ' + pet.level;
+  document.getElementById('xp-fill').style.width = ((pet.xp / XP_PER_LEVEL) * 100) + '%';
+  document.getElementById('xp-label').textContent = pet.xp + '/' + XP_PER_LEVEL + ' XP';
+  // Mood label
+  document.getElementById('mood-label').textContent = MOOD_LABELS[mood];
+  // Cambia imagen del personaje segun el estado de animo
+  const charImg = document.getElementById('yippee-svg');
+  if (charImg && charImg.tagName === 'IMG') charImg.src = MOOD_IMAGES[mood] || MOOD_IMAGES.happy;
+  // Buttons
+  document.getElementById('btn-eat').disabled = sleeping;
+  document.getElementById('btn-play').disabled = sleeping || pet.energy < 15;
+  document.getElementById('btn-sleep').disabled = sleeping || pet.energy >= 95;
+  document.getElementById('btn-bath').disabled = sleeping || pet.cleanliness >= 95;
+}
+
+function getStatColor(s) {
+  return {hunger:'#fb923c', happiness:'#facc15', energy:'#60a5fa', cleanliness:'#4ade80'}[s];
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== PARTICLES =====
+function spawnParticle(emoji) {
+  const el = document.createElement('div');
+  el.className = 'particle';
+  el.textContent = emoji;
+  el.style.left = '50%';
+  el.style.top = '38%';
+  el.style.transform = 'translate(-50%,-50%)';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ===== XP / LEVEL =====
+function gainXP(amount) {
+  pet.xp = (pet.xp || 0) + amount;
+  if (pet.xp >= XP_PER_LEVEL) {
+    pet.xp -= XP_PER_LEVEL;
+    pet.level = (pet.level || 1) + 1;
+    showToast('¡Subiste al nivel ' + pet.level + '!');
+    spawnParticle('');
+  }
+}
+
+// ===== PET CHARACTER =====
+function petCharacter() {
+  if (sleeping || pettingCooldown) return;
+  pettingCooldown = true;
+  setTimeout(() => pettingCooldown = false, 700);
+  // Wiggle
+  const svg = document.getElementById('yippee-svg');
+  svg.style.animation = 'none';
+  svg.classList.add('wiggle');
+  setTimeout(() => { svg.classList.remove('wiggle'); svg.style.animation = ''; }, 600);
+  // Heart
+  spawnHeart();
+  pet.happiness = Math.min(100, pet.happiness + 4);
+  savePet(); updateUI();
+}
+function spawnHeart() {
+  const el = document.createElement('div');
+  el.className = 'heart';
+  el.textContent = '';
+  const ox = (Math.random()-0.5)*60;
+  el.style.left = 'calc(50% + ' + ox + 'px)';
+  el.style.top = '32%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ===== FOOD SHOP =====
+function openFood() {
+  if (sleeping) return;
+  document.getElementById('shop-coins').textContent = pet.coins;
+  const grid = document.getElementById('food-grid');
+  grid.innerHTML = '';
+  FOODS.forEach(f => {
+    const can = pet.coins >= f.cost;
+    const btn = document.createElement('div');
+    btn.className = 'food-item' + (can ? '' : ' cant-afford');
+    btn.innerHTML = `
+      <img src="${f.img}" alt="${f.name}" class="f-emoji" style="width:42px;height:42px;object-fit:contain;">
+      <span class="f-name">${f.name}</span>
+      <div class="f-cost">
+        <img src="${IMG_MONEDA}" alt="moneda" style="width:12px;height:12px;object-fit:contain;">${f.cost}
+      </div>`;
+    if (can) btn.onclick = () => buyFood(f);
+    grid.appendChild(btn);
+  });
+  document.getElementById('food-modal').classList.add('open');
+}
+function closeFood(e) {
+  if (e && e.target !== document.getElementById('food-modal')) return;
+  document.getElementById('food-modal').classList.remove('open');
+}
+function buyFood(food) {
+  if (pet.coins < food.cost) { showToast('¡No tienes suficientes monedas!'); return; }
+  document.getElementById('food-modal').classList.remove('open');
+  pet.coins -= food.cost;
+  pet.hunger = Math.min(100, pet.hunger + food.hunger);
+  pet.happiness = Math.min(100, pet.happiness + food.happiness);
+  pet.energy = Math.min(100, pet.energy + food.energy);
+  gainXP(10);
+  savePet(); updateUI();
+  spawnParticle('');
+  showToast('¡Ñam ñam! ' + food.name + ' deliciosa');
+}
+
+// ===== BATH =====
+let scrubs = 0, bathDone = false, NEEDED = 8;
+function openBath() {
+  if (sleeping || pet.cleanliness >= 95) return;
+  scrubs = 0; bathDone = false;
+  document.getElementById('bath-fill').style.width = '0%';
+  document.getElementById('bath-pct').textContent = '0%';
+  document.getElementById('bath-sub').textContent = 'Frota ' + NEEDED + ' veces más';
+  document.getElementById('bath-hint').style.display = '';
+  document.getElementById('bath-done-msg').classList.remove('show');
+  document.getElementById('bath-water').style.height = '35%';
+  document.getElementById('bath-soap').setAttribute('display','none');
+  document.getElementById('bath-bubbles').innerHTML = '';
+  document.getElementById('bath-modal').classList.add('open');
+}
+function closeBath() {
+  document.getElementById('bath-modal').classList.remove('open');
+}
+function scrub() {
+  if (bathDone) return;
+  scrubs++;
+  const pct = Math.min(Math.round((scrubs/NEEDED)*100), 100);
+  document.getElementById('bath-fill').style.width = pct + '%';
+  document.getElementById('bath-pct').textContent = pct + '%';
+  document.getElementById('bath-sub').textContent = scrubs >= NEEDED ? '¡Perfecto!' : 'Frota ' + (NEEDED-scrubs) + ' veces más';
+  document.getElementById('bath-water').style.height = (35 + scrubs*3) + '%';
+  // if (scrubs > 2) document.getElementById('bath-soap').setAttribute('display',''); // (ahora es imagen)
+  // Bubble
+  addBubble();
+  if (scrubs >= NEEDED) {
+    bathDone = true;
+    document.getElementById('bath-hint').style.display = 'none';
+    document.getElementById('bath-done-msg').classList.add('show');
+    setTimeout(() => {
+      closeBath();
+      pet.cleanliness = Math.min(100, pet.cleanliness + 40);
+      pet.happiness = Math.min(100, pet.happiness + 10);
+      gainXP(8); savePet(); updateUI();
+      spawnParticle('');
+      showToast('¡Yippee huele genial!');
+    }, 1500);
+  }
+}
+function addBubble() {
+  const container = document.getElementById('bath-bubbles');
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const size = 18 + Math.random()*28;
+  b.style.cssText = `width:${size}px;height:${size}px;left:${10+Math.random()*80}%;bottom:30%;animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*0.5}s`;
+  container.appendChild(b);
+  setTimeout(() => b.remove(), 3500);
+}
+
+// ===== SLEEP =====
+function doSleep() {
+  if (sleeping || pet.energy >= 95) return;
+  sleeping = true; updateUI();
+  spawnParticle('zzz');
+  showToast('Yippee está durmiendo...');
+  setTimeout(() => {
+    pet.energy = Math.min(100, pet.energy + 40);
+    pet.happiness = Math.min(100, pet.happiness + 10);
+    gainXP(5); sleeping = false;
+    savePet(); updateUI();
+    showToast('¡Yippee se despertó!');
+  }, 3000);
+}
+
+// ===== MINI GAME =====
+let gameSeq=[], playerSeq=[], gamePhase='show', gameScore=0, gameRound=1, showTimer;
+function startGame() {
+  if (sleeping || pet.energy < 15) { showToast('Yippee está muy cansado'); return; }
+  gameSeq=[]; playerSeq=[]; gameScore=0; gameRound=1;
+  document.getElementById('game-score').textContent='0';
+  buildEmojiGrid();
+  document.getElementById('game-overlay').classList.add('open');
+  gameSeq = [Math.floor(Math.random()*6)];
+  setTimeout(() => showSequence(), 600);
+}
+function closeGame() {
+  clearTimeout(showTimer);
+  document.getElementById('game-overlay').classList.remove('open');
+}
+function buildEmojiGrid() {
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML='';
+  GAME_IMAGES.forEach((src,i) => {
+    const btn = document.createElement('button');
+    btn.className='emoji-btn'; btn.id='gbtn-'+i;
+    btn.innerHTML = `<img src="${src}" alt="item ${i}" style="width:44px;height:44px;object-fit:contain;pointer-events:none;">`;
+    btn.onclick = () => handleTap(i);
+    grid.appendChild(btn);
+  });
+}
+function showSequence() {
+  gamePhase='show'; playerSeq=[];
+  document.getElementById('game-msg').textContent='¡Observa la secuencia!';
+  document.getElementById('game-round').textContent='Ronda '+gameRound+'/5';
+  let i=0;
+  function next() {
+    if(i>=gameSeq.length){ showTimer=setTimeout(()=>{ gamePhase='input'; document.getElementById('game-msg').textContent='¡Ahora tú! Repite la secuencia'; },800); return; }
+    const btn=document.getElementById('gbtn-'+gameSeq[i]);
+    btn.classList.add('active');
+    setTimeout(()=>{ btn.classList.remove('active'); i++; showTimer=setTimeout(next,400); },500);
+  }
+  showTimer=setTimeout(next,400);
+}
+function handleTap(idx) {
+  if(gamePhase!=='input') return;
+  const btn=document.getElementById('gbtn-'+idx);
+  btn.classList.add('active');
+  setTimeout(()=>btn.classList.remove('active'),200);
+  playerSeq.push(idx);
+  const pos=playerSeq.length-1;
+  if(playerSeq[pos]!==gameSeq[pos]){
+    gamePhase='result';
+    document.getElementById('game-msg').textContent='¡Fallaste! Puntuación: '+gameScore;
+    setTimeout(()=>finishGame(gameScore),2000); return;
+  }
+  if(playerSeq.length===gameSeq.length){
+    gameScore+=gameRound*10;
+    document.getElementById('game-score').textContent=gameScore;
+    if(gameRound>=5){ gamePhase='result'; document.getElementById('game-msg').textContent='¡Ganaste! +'+gameScore+' monedas'; setTimeout(()=>finishGame(gameScore),2000); return; }
+    gameRound++;
+    gameSeq.push(Math.floor(Math.random()*6));
+    setTimeout(()=>showSequence(),1000);
+  }
+}
+function finishGame(score) {
+  closeGame();
+  const coins = Math.floor(score/2)+5;
+  pet.happiness = Math.min(100, pet.happiness+20);
+  pet.energy = Math.max(0, pet.energy-15);
+  pet.coins += coins;
+  gainXP(15); savePet(); updateUI();
+  spawnParticle('');
+  showToast('+'+coins+' monedas!');
+}
+
+// ===== INIT =====
+// Fondo
+document.documentElement.style.background = FONDO;
+document.documentElement.style.backgroundSize = 'cover';
+document.documentElement.style.backgroundPosition = 'center top';
+document.documentElement.style.backgroundRepeat = 'no-repeat';
+document.documentElement.style.backgroundAttachment = 'fixed';
+// Moneda
+document.getElementById('icono-moneda-header').src = "Moneda.png";
+document.getElementById('icono-moneda-tienda').src  = "Moneda.png";
+// Barras de estado
+document.getElementById('icono-hambre').src    = "Hambre2.png";
+document.getElementById('icono-felicidad').src = "Felicidad.png";
+document.getElementById('icono-energia').src   = "Energia.png";
+document.getElementById('icono-limpieza').src  = "Limpieza.png";
+// Botones del menu
+document.getElementById('icono-comer').src  = "Comer.png";
+document.getElementById('icono-jugar').src  = "Jugar.png";
+document.getElementById('icono-dormir').src = "Dormir.png";
+document.getElementById('icono-bañar').src  = "Bañar.png";
+// Personaje en el baño
+document.getElementById('personaje-baño').src = "Seria.png";
+
+updateUI();
+</script>
+</body>
+</html>
